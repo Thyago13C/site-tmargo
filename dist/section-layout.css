@@ -254,3 +254,49 @@ main > #solucoes + #como {
   #solucoes .section-heading h2 { font-size: clamp(32px, 4.5vw, 50px); }
   #integracoes .integration-stage { padding-block: clamp(175px, 26.25vw, 340px) 8px; }
 }
+
+@media (orientation: portrait) and (max-width: 599px),
+       (orientation: portrait) and (min-width: 600px) and (max-width: 1032px) and (any-pointer: coarse) {
+  #inicio > .hero {
+    --header-height: 77px;
+    min-height: calc(100vh - var(--header-height));
+    min-height: calc(var(--opening-height, 100svh) - var(--header-height));
+    display: grid;
+    padding-block: clamp(24px, 4vw, 40px) max(18px, env(safe-area-inset-bottom));
+  }
+  #inicio .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #inicio .hero .orb-stage {
+    width: 100%;
+    flex-grow: 1;
+  }
+}
+@media (orientation: portrait) and (max-width: 800px) {
+  #inicio > .hero { --header-height: 66px; }
+}
+@media (max-width: 599px) {
+  #inicio > .hero { padding-block-start: 16px; }
+  #inicio > section + section,
+  #inicio > #solucoes + #como {
+    margin-block-start: clamp(156px, 43vw, 196px);
+  }
+}
+
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1032px) and (any-pointer: coarse) {
+  #inicio .hero-copy { max-width: 49ch; text-wrap: balance; }
+}
+
+@media (orientation: portrait) and (max-width: 800px) {
+  .hero .orb-stage { height: clamp(116px, calc(var(--opening-height, 100svh) * .19), 174px); }
+  .hero .orb.fluid-ready, .hero .orb-halo {
+    width: min(174px, calc(var(--opening-height, 100svh) * .19));
+    height: min(174px, calc(var(--opening-height, 100svh) * .19));
+  }
+  .hero .orb:not(.fluid-ready) {
+    width: min(132px, calc(var(--opening-height, 100svh) * .15));
+    height: min(132px, calc(var(--opening-height, 100svh) * .15));
+  }
+}
