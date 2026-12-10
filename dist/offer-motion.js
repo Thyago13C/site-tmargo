@@ -76,7 +76,7 @@
     if(!visible||document.hidden||hover.matches){raf=0;last=0;return;}
     if(!last)last=now;
     const dt=now-last;
-    if(dt>=30){elapsed+=Math.min(dt,80)/1000;draw(elapsed);last=now;}
+    if(!pageScrollActive && dt>=30){elapsed+=Math.min(dt,80)/1000;draw(elapsed);last=now;}
     raf=requestAnimationFrame(tick);
   }
   function update(){

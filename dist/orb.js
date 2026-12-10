@@ -79,7 +79,7 @@
   }
   function tick(now){
     if(!visible||document.hidden||motion.matches){raf=null;return;}
-    if(now-last>=frameInterval){draw((now-started)/1000+5);last=now;}
+    if(!pageScrollActive && now-last>=frameInterval){draw((now-started)/1000+5);last=now;}
     raf=requestAnimationFrame(tick);
   }
   function update(){

@@ -6,7 +6,7 @@ const siteCopy = (portuguese, english, spanish) => {
   return portuguese;
 };
 
-const scenarios = {
+const getScenarios = () => ({
   agenda: [
     ['customer', siteCopy("Oii! Vocês têm horário disponível para amanhã?", "Hi! Do you have any appointments available tomorrow?", "¡Hola! ¿Tienen citas disponibles para mañana?")],
     ['agent', siteCopy("Olá! É uma alegria ter você aqui. 😊", "Hello! It’s lovely to hear from you. 😊", "¡Hola! Nos alegra saber de ti. 😊")],
@@ -39,13 +39,15 @@ const scenarios = {
     ['customer', siteCopy("Quero sim!", "Yes, please!", "¡Sí, por favor!")],
     ['agent', siteCopy("Perfeito! Já encaminhei sua conversa para nossa equipe com os detalhes do produto escolhido. 💜", "Perfect! I’ve sent your conversation to our team along with the details of the product you chose. 💜", "¡Perfecto! Ya envié la conversación a nuestro equipo junto con los detalles del producto que elegiste. 💜")]
   ]
-};
+});
+let scenarios = getScenarios();
 
-const agentSummaries={
+const getAgentSummaries = () => ({
   agenda:{title:siteCopy("Mais consultas.", "More appointments.", "Más citas."),accent:siteCopy("Menos trabalho manual.", "Less manual work.", "Menos trabajo manual."),intro:siteCopy("Seu cliente manda uma mensagem. Em segundos, seu agente responde, tira dúvidas e conduz a conversa até o agendamento.", "Your customer sends a message. Within seconds, your agent replies, answers questions and guides them through booking an appointment.", "Tu cliente envía un mensaje. En segundos, tu agente responde, resuelve sus dudas y le ayuda a reservar una cita."),outro:siteCopy("Ele consulta os horários disponíveis, marca a consulta direto no calendário da clínica e ainda faz o follow-up. Tudo isso de forma automática.", "It checks availability, books the appointment directly in the clinic’s calendar and follows up automatically.", "Consulta los horarios disponibles, reserva la cita directamente en el calendario de la clínica y hace el seguimiento de forma automática.")},
   vendas:{title:siteCopy("Cada conversa,", "Every conversation,", "Cada conversación,"),accent:siteCopy("uma nova oportunidade.", "a new opportunity.", "una nueva oportunidad."),intro:siteCopy("Um cliente demonstra interesse. Seu agente responde na hora, entende o que ele procura e apresenta a solução certa.", "A customer shows interest. Your agent replies right away, finds out what they need and offers the right solution.", "Un cliente muestra interés. Tu agente responde al instante, averigua qué busca y le ofrece la solución adecuada."),outro:siteCopy("Ele qualifica o lead, faz o follow-up e encaminha a oportunidade ao comercial com todo o contexto da conversa. Sua equipe entra em cena quando realmente importa.", "It qualifies the lead, follows up and sends the opportunity to your sales team with the full conversation history. Your team steps in when it matters most.", "Califica al cliente potencial, hace el seguimiento y pasa la oportunidad al equipo comercial con todo el contexto de la conversación. Tu equipo interviene cuando más importa.")},
   estoque:{title:siteCopy("O produto certo,", "The right product,", "El producto adecuado,"),accent:siteCopy("na hora certa.", "at the right time.", "en el momento justo."),intro:siteCopy("Seu cliente quer saber se um produto está disponível? Seu agente responde na hora e encontra as opções certas.", "Does your customer want to know if a product is available? Your agent answers right away and finds suitable options.", "¿Tu cliente quiere saber si un producto está disponible? Tu agente responde al instante y encuentra las opciones adecuadas."),outro:siteCopy("Ele consulta seu estoque em tempo real, informa preços e detalhes, ajuda na escolha e encaminha o cliente ao vendedor quando necessário. Sem deixar ninguém esperando.", "It checks stock in real time, shares prices and product details, helps customers choose and connects them with a salesperson when needed. No one is left waiting.", "Consulta el inventario en tiempo real, informa sobre precios y características, ayuda a elegir y conecta al cliente con un asesor de ventas cuando hace falta. Nadie se queda esperando.")}
-};
+});
+let agentSummaries = getAgentSummaries();
 
 const $=id=>document.getElementById(id);
 const messages=$('messages'), chat=$('demo-chat'), status=$('demoStatus');
@@ -149,8 +151,29 @@ document.addEventListener('keydown', event => {
 });
 matchMedia('(max-width: 1199px)').addEventListener('change', () => setMenu(false));
 
-document.querySelectorAll('[data-interest]').forEach(a=>a.addEventListener('click',()=>{$('interest').value=a.dataset.interest;}));
-const automationInterests = {
+const interestField = $('interest');
+const detailField = $('otherProcess');
+function setProcessCopy() {
+  document.querySelector('label[for="otherProcess"]').textContent = siteCopy('Qual processo você deseja automatizar?', 'What process would you like to automate?', '¿Qué proceso quieres automatizar?');
+  detailField.placeholder = siteCopy('Ex.: tenho uma hamburgueria e quero automatizar os pedidos.', 'E.g. I run a burger shop and want to automate orders.', 'Ej.: tengo una hamburguesería y quiero automatizar los pedidos.');
+}
+setProcessCopy();
+function updateDetailField() {
+  const other = interestField.value === 'Outro processo';
+  $('otherProcessGroup').hidden = !other;
+  detailField.disabled = !other;
+  detailField.required = other;
+  detailField.setCustomValidity('');
+}
+interestField.addEventListener('change', updateDetailField);
+detailField.addEventListener('input', () => detailField.setCustomValidity(''));
+window.addEventListener('pageshow', updateDetailField);
+updateDetailField();
+document.querySelectorAll('[data-interest]').forEach(link => link.addEventListener('click', () => {
+  interestField.value = link.dataset.interest;
+  updateDetailField();
+}));
+const getAutomationInterests = () => ({
   "Atendimento no WhatsApp": siteCopy(
     "automação de atendimento no WhatsApp",
     "automating WhatsApp customer support",
@@ -201,17 +224,22 @@ const automationInterests = {
     "automating another process",
     "automatizar otro proceso"
   ),
-};
+});
+let automationInterests = getAutomationInterests();
 
 const footerContact = document.querySelector('.footer-social.whatsapp');
-const footerMessage = siteCopy(
-  'Olá! Vim pelo site da Tmargo e gostaria de saber mais sobre automações para o meu negócio.',
-  'Hi! I found you through the Tmargo website and would like to learn more about automation for my business.',
-  '¡Hola! Vengo del sitio de Tmargo y me gustaría saber más sobre automatizaciones para mi negocio.'
-);
-const footerUrl = new URL(footerContact.href);
-footerUrl.searchParams.set('text', footerMessage);
-footerContact.href = footerUrl.href;
+function setFooterMessage() {
+  const footerMessage = siteCopy(
+    'Olá! Vim pelo site da Tmargo e gostaria de saber mais sobre automações para o meu negócio.',
+    'Hi! I found you through the Tmargo website and would like to learn more about automation for my business.',
+    '¡Hola! Vengo del sitio de Tmargo y me gustaría saber más sobre automatizaciones para mi negocio.'
+  );
+  const footerUrl = new URL(footerContact.href);
+  footerUrl.searchParams.set('text', footerMessage);
+  footerContact.href = footerUrl.href;
+}
+setFooterMessage();
+
 
 $('contactForm').addEventListener('submit', event => {
   event.preventDefault();
@@ -219,6 +247,13 @@ $('contactForm').addEventListener('submit', event => {
   const name = $('contactName').value.trim();
   const interest = $('interest').value;
   const detail = $('detail').value.trim();
+  const other = interest === 'Outro processo';
+  const description = detailField.value.trim();
+  if (other && !description) {
+    detailField.setCustomValidity(siteCopy('Descreva o processo que deseja automatizar.', 'Describe the process you want to automate.', 'Describe el proceso que quieres automatizar.'));
+    detailField.reportValidity();
+    return;
+  }
   const topic = automationInterests[interest] ?? $('interest').selectedOptions[0].textContent;
   const paragraphs = [
     siteCopy(
@@ -226,16 +261,55 @@ $('contactForm').addEventListener('submit', event => {
       'Hi! I found you through the Tmargo website and would like to learn more about automation.',
       '¡Hola! Vengo del sitio de Tmargo y me gustaría saber más sobre automatizaciones.'
     ),
-    siteCopy(
+    other ? siteCopy(`Meu nome é ${name}.`, `My name is ${name}.`, `Me llamo ${name}.`) : siteCopy(
       `Meu nome é ${name} e tenho interesse em ${topic}.`,
       `My name is ${name} and I’m interested in ${topic}.`,
       `Me llamo ${name} y tengo interés en ${topic}.`
     ),
   ];
 
+  if (other) paragraphs.push(description);
   if (detail) paragraphs.push(/[.!?…]$/.test(detail) ? detail : detail + '.');
   paragraphs.push(siteCopy('Podemos conversar?', 'Can we talk?', '¿Podemos conversar?'));
 
   const message = encodeURIComponent(paragraphs.join('\n\n'));
   window.open('https://wa.me/5549999260377?text=' + message, '_blank', 'noopener,noreferrer');
 });
+
+// Animate section navigation even on layouts that use instant scrolling.
+document.querySelector('.header').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+      event.metaKey || event.shiftKey || event.altKey) return;
+  const target = document.getElementById(link.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+  if (nav.classList.contains('open') && nav.contains(link)) {
+    setMenu(false);
+    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+    target.focus({preventScroll: true});
+  }
+  target.scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  });
+});
+
+document.addEventListener('tmargo-language-change', () => {
+  scenarios = getScenarios();
+  agentSummaries = getAgentSummaries();
+  automationInterests = getAutomationInterests();
+  setProcessCopy();
+  updateDetailField();
+  setFooterMessage();
+  setMenu(nav.classList.contains('open'));
+  selectTab(tabs.find(tab => tab.dataset.scenario === active));
+});
+// Give native scrolling priority over decorative canvas rendering.
+let pageScrollActive = false;
+let scrollIdleTimer;
+window.addEventListener('scroll', () => {
+  pageScrollActive = true;
+  clearTimeout(scrollIdleTimer);
+  scrollIdleTimer = setTimeout(() => { pageScrollActive = false; }, 140);
+}, { passive: true });

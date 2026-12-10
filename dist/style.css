@@ -16,3 +16,27 @@ main>.hero+.offer-section{margin-block-start:clamp(24px,4.5vw,64px)}@media(min-w
   .footer-grid .footer-social { gap: 5px; }
   .footer-social svg { flex: 0 0 16px; width: 16px; height: 16px; }
 }
+
+@media screen {
+  html { overflow-y: scroll; scrollbar-gutter: stable; scrollbar-color: #b9b3d1 #f5f3fa; }
+  @supports selector(::-webkit-scrollbar) {
+    html { scrollbar-color: auto; }
+    html::-webkit-scrollbar { width: 14px; }
+    html::-webkit-scrollbar-track { background: #f5f3fa; }
+    html::-webkit-scrollbar-thumb { background: #b9b3d1; border: 2px solid #f5f3fa; border-radius: 12px; }
+    html::-webkit-scrollbar-thumb:hover { background: #a59dbf; }
+  }
+}
+
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
+@media (pointer: fine) {
+  html::-webkit-scrollbar-button:vertical:single-button {
+    display: block;
+    height: 14px;
+    background-color: #f5f3fa;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  html::-webkit-scrollbar-button:vertical:single-button:decrement { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI4Ij48cGF0aCBkPSJNMSA2bDQtNCA0IDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc4NmY5MSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4="); }
+  html::-webkit-scrollbar-button:vertical:single-button:increment { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI4Ij48cGF0aCBkPSJNMSAybDQgNCA0LTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc4NmY5MSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4="); }
+}

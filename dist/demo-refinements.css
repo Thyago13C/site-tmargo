@@ -80,3 +80,10 @@
     zoom: 0.9;
   }
 }
+
+.chat-messages {
+  color-scheme: light;
+  scrollbar-color: #b9b3d1 #f5f3fa;
+}
+.chat-messages::-webkit-scrollbar-track { background-color: #f5f3fa; }
+.chat-messages::-webkit-scrollbar-thumb { background-color: #b9b3d1; border-radius: 8px; }

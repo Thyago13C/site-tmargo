@@ -126,6 +126,14 @@
   }
 }
 
+.header .menu-demo { display: none; }
+@media (max-width: 1100px) {
+  .header .nav-links.open .menu-demo { display: block; }
+}
+@media (min-width: 800px) and (min-height: 540px) and (max-width: 1199px) and (orientation: landscape) {
+  .header .nav-links.open .menu-demo { display: none; }
+}
+
 /* Mobile footer: trim vertical space and remove the secondary tagline. */
 @media (max-width: 800px) {
   .footer { padding-top: 36px; }
